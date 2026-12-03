@@ -16,7 +16,7 @@ cd mise-msix-ntfc-repro
 ./repro.sh
 ```
 
-The first run installs Windows 11 into `~/.cache/mise-msix-ntfc-repro`, which takes 10 to 30 minutes and about 7 GB. Later runs boot a throwaway snapshot of that install and take about 10 minutes. The results print at the end, and you can watch the VM at <http://localhost:8006>.
+The first run installs Windows 11 into `~/.cache/mise-msix-ntfc-repro`, which takes 10 to 30 minutes and about 7 GB. Later runs boot a throwaway snapshot of that install and take under 10 minutes. The results print at the end, and you can watch the VM at <http://localhost:8006>.
 
 To test another mise release, set `MISE_VERSION` (the default is `latest`):
 
@@ -24,7 +24,7 @@ To test another mise release, set `MISE_VERSION` (the default is `latest`):
 MISE_VERSION=2026.12.0 ./repro.sh
 ```
 
-Without Linux, fork this repository and run the `repro` workflow from the Actions tab. It runs the same script on a GitHub-hosted runner and writes the results to the job summary.
+Without Linux, fork this repository and run the `repro` workflow from the Actions tab. It runs the same script on a GitHub-hosted runner, installing Windows every time, and writes the results to the job summary in about 20 minutes.
 
 ## What it does
 
@@ -43,7 +43,7 @@ The packaged apps start from the Start menu, like any other app. The last two co
 
 ## Results
 
-A run on 2026-12-03, in WSL2 on Windows 11:
+A run on 2026-12-03, in WSL2 on Windows 11. [GitHub Actions](https://github.com/felipecrs/mise-msix-ntfc-repro/actions/runs/47042927160) got the same numbers from a fresh install.
 
 mise 2026.12.1 windows-x64 (2026-12-02), Microsoft Windows 11 Enterprise LTSC Evaluation 24H2, build 26100.1742
 
