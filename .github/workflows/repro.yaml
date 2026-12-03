@@ -1,0 +1,37 @@
+name: repro
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      mise-version:
+        description: A mise release, or latest
+        default: latest
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      # GitHub's Linux runners have KVM, but only root can open it.
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the repro
+        env:
+          MISE_VERSION: ${{ inputs.mise-version || 'latest' }}
+          # /mnt has room for the Windows image; / doesn't.
+          REPRO_CACHE: /mnt/repro
+        run: |
+          sudo mkdir -p "$REPRO_CACHE"
+          sudo chown "$USER" "$REPRO_CACHE"
+          ./repro.sh | tee results.md
+          cat results.md >>"$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shared
+          path: /mnt/repro/shared

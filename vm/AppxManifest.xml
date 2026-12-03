@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The smallest packaged desktop app, twice. Each app only starts measure.ps1: app.exe, which logon.ps1
+     builds, with .NET's Process.Start, and node.exe with Node's child_process.spawn, as the Claude desktop
+     app starts Claude Code. The package's file-system write virtualization (on by default) is what makes
+     bindflt.sys leak. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap10 rescap">
+  <Identity Name="MiseNtfcRepro" Publisher="CN=MiseNtfcRepro" Version="1.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>mise NtFC repro</DisplayName>
+    <PublisherDisplayName>mise NtFC repro</PublisherDisplayName>
+    <Logo>logo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+  <Applications>
+    <Application Id="App" Executable="app.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="mise NtFC repro" Description="mise NtFC repro" BackgroundColor="transparent"
+                          Square150x150Logo="logo.png" Square44x44Logo="logo.png" />
+    </Application>
+    <Application Id="Node" Executable="node.exe" EntryPoint="Windows.FullTrustApplication" uap10:Parameters="C:\repro\spawn.js">
+      <uap:VisualElements DisplayName="mise NtFC repro (Node)" Description="mise NtFC repro (Node)" BackgroundColor="transparent"
+                          Square150x150Logo="logo.png" Square44x44Logo="logo.png" />
+    </Application>
+  </Applications>
+</Package>
