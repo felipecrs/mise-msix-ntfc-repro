@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduces https://github.com/jdx/mise/issues/16387 in a Windows 11 VM run by dockur/windows.
 # Needs Docker and KVM (/dev/kvm). The first run installs Windows into $REPRO_CACHE, which takes 10 to
-# 30 minutes; later runs boot a throwaway snapshot of it. Prints results.md at the end.
+# 30 minutes; later runs boot a throwaway snapshot of it. Prints results.md to stdout at the end.
 #
 #   MISE_VERSION=2026.12.0 ./repro.sh   # a mise release, or "latest" (the default)
 set -euo pipefail
@@ -53,7 +53,7 @@ cp "$here"/vm/* "$shared"/
 chmod -R a+rwX "$shared"
 
 if [ ! -e "$storage/repro-image-ready" ]; then
-  echo "Installing Windows 11 into $storage, which takes 10 to 30 minutes. Watch it at http://localhost:${PORT:-8006}"
+  echo "Installing Windows 11 into $storage, which takes 10 to 30 minutes. Watch it at http://localhost:${PORT:-8006}" >&2
   # dockur runs COMMAND at the end of setup: it makes Windows run logon.ps1 from the shared folder at every logon.
   boot --env 'COMMAND=reg add HKLM\Software\Microsoft\Windows\CurrentVersion\Run /v MiseNtfcRepro /t REG_SZ /f /d "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command while (-not (Test-Path \\host.lan\Data\logon.ps1)) { Start-Sleep 2 }; & \\host.lan\Data\logon.ps1"'
   wait_for provisioned 5400
@@ -64,7 +64,7 @@ fi
 
 echo "${MISE_VERSION:-latest}" >"$shared/mise-version"
 chmod a+rw "$shared/mise-version"
-echo "Running the repro in a snapshot of the VM. Watch it at http://localhost:${PORT:-8006}"
+echo "Running the repro in a snapshot of the VM. Watch it at http://localhost:${PORT:-8006}" >&2
 # -snapshot discards everything the VM writes to its disk, so every run starts from a clean install.
 boot --env ARGUMENTS=-snapshot
 wait_for exit-code 3600
